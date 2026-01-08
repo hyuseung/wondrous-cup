@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wondrous Creatures Card Battle</title>
+    <style>
+        body { background: #0b2d1a; color: white; font-family: sans-serif; text-align: center; margin: 0; padding: 20px; }
+        .container { display: flex; justify-content: space-around; align-items: center; margin-top: 50px; flex-wrap: wrap; }
+        .card { width: 40%; max-width: 300px; cursor: pointer; transition: 0.3s; border: 5px solid transparent; border-radius: 15px; }
+        .card:hover { transform: scale(1.05); border-color: #ffd700; }
+        img { width: 100%; border-radius: 10px; }
+        h1 { color: #ffd700; }
+        .vs { font-size: 40px; font-weight: bold; color: #ffd700; margin: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Which Creature is Better?</h1>
+    <p>Tap your favorite to vote!</p>
+    <div class="container">
+        <div id="left" class="card" onclick="vote('left')"></div>
+        <div class="vs">VS</div>
+        <div id="right" class="card" onclick="vote('right')"></div>
+    </div>
+
+    <script>
+        const cards = [
+            { name: "Creature 1", url: "IMAGE_LINK_1" },
+            { name: "Creature 2", url: "IMAGE_LINK_2" },
+            // ADD ALL 130 LINKS HERE
+        ];
+
+        let currentPair = [];
+
+        function showNewPair() {
+            currentPair = [
+                cards[Math.floor(Math.random() * cards.length)],
+                cards[Math.floor(Math.random() * cards.length)]
+            ];
+            // Ensure they aren't the same card
+            if (currentPair[0] === currentPair[1]) return showNewPair();
+            
+            document.getElementById('left').innerHTML = `<img src="${currentPair[0].url}">`;
+            document.getElementById('right').innerHTML = `<img src="${currentPair[1].url}">`;
+        }
+
+        async function vote(side) {
+            const winner = side === 'left' ? currentPair[0].name : currentPair[1].name;
+            const loser = side === 'left' ? currentPair[1].name : currentPair[0].name;
+
+            showNewPair(); // Instantly show next for speed
+
+            // Send to Google Sheet
+            fetch("https://script.google.com/macros/s/AKfycbxYUjuYXqdIEl_y7VOKJMZD0DranwwUcN_yHwjyx-LPvJyAqVJkqS7H02VKJsS9LWs3/exec", {
+                method: "POST",
+                body: JSON.stringify({ winner, loser })
+            });
+        }
+
+        showNewPair();
+    </script>
+</body>
+</html>
